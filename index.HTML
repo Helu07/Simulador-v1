@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Agent Tycoon V3</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="bg-grid"></div>
+
+    <div id="home" class="screen active">
+        <div class="logo-main">FOOTBALL<br>AGENT PRO</div>
+        <div class="main-menu">
+            <button class="btn-menu" onclick="openModal('modal-new')">Nueva Partida</button>
+            <button class="btn-menu" onclick="loadGame()">Continuar</button>
+        </div>
+    </div>
+
+    <div id="game" class="screen">
+        <div class="game-layout">
+            <div class="sidebar">
+                <div class="nav-item active" id="nav-dashboard" onclick="showPanel('dashboard')">
+                    <span class="icon">📊</span> Dashboard
+                </div>
+                <div class="nav-item" id="nav-roster" onclick="showPanel('roster')">
+                    <span class="icon">🏃</span> Mis Jugadores
+                </div>
+                <div class="nav-item" id="nav-inbox" onclick="showPanel('inbox')">
+                    <span class="icon">✉️</span> Mensajes <span id="inbox-badge" class="inbox-badge">0</span>
+                </div>
+                <div class="nav-item" id="nav-scouting" onclick="showPanel('scouting')">
+                    <span class="icon">🔭</span> Scouting
+                </div>
+                <div class="sidebar-footer">
+                    <button class="btn-primary" onclick="advanceWeek()">PASAR SEMANA</button>
+                </div>
+            </div>
+            
+            <div class="content">
+                <div id="panel-dashboard" class="panel active">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px;">
+                        <div>
+                            <h1 class="sec-title" id="display-agency-name">Mi Agencia</h1>
+                            <p style="color:var(--a2); letter-spacing: 2px; font-weight: bold; text-transform: uppercase; font-size: 12px;">Oficina en <span id="display-country">—</span></p>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 12px; color: var(--t2);">TEMPORADA 1</div>
+                            <div style="font-family: 'Bebas Neue'; font-size: 32px; color: var(--a);">SEMANA <span id="display-week">1</span></div>
+                        </div>
+                    </div>
+                    <div id="hud">
+                        <div class="hud-item">💰 Dinero: <span id="m-val">$0</span></div>
+                        <div class="hud-item">⭐ Rep: <span id="r-val">0</span></div>
+                    </div>
+                    
+                    <div style="background: var(--s2); padding: 20px; border: 1px solid var(--b); border-radius: 4px;">
+                        <h2 style="font-family: 'Bebas Neue'; color: var(--a2);">Resumen de Actividad</h2>
+                        <p style="color: var(--t2); margin-top: 10px;">Bienvenido a tu centro de mando. Aquí aparecerán las noticias más importantes próximamente.</p>
+                    </div>
+                </div>
+
+                <div id="panel-roster" class="panel">
+                    <h1 class="sec-title">Cartera de Jugadores</h1>
+                    <div class="tbl-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="text-align: left;">JUGADOR</th>
+                                    <th>OVR</th>
+                                    <th>POS</th>
+                                    <th>MORAL</th>
+                                </tr>
+                            </thead>
+                            <tbody id="roster-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="panel-inbox" class="panel">
+                    <h1 class="sec-title">Buzón de Entrada</h1>
+                    <div class="tbl-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Remitente</th><th>Asunto</th><th>Acción</th></tr>
+                            </thead>
+                            <tbody id="inbox-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="panel-scouting" class="panel">
+                    <h1 class="sec-title">Scouting Mundial</h1>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; background: var(--s2); padding: 20px; border: 1px solid var(--b); margin-bottom: 20px;">
+                        <div>
+                            <label style="font-size: 11px; color: var(--t2);">REGIÓN</label>
+                            <select id="scout-region" style="width: 100%; padding: 10px; background: var(--bg); color: white; border: 1px solid var(--b);">
+                                <option value="Europa">Europa</option>
+                                <option value="Sudamerica">Sudamérica</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size: 11px; color: var(--t2);">NIVEL</label>
+                            <select id="scout-tier" style="width: 100%; padding: 10px; background: var(--bg); color: white; border: 1px solid var(--b);">
+                                <option value="1000">Juvenil ($1,000)</option>
+                                <option value="5000">Profesional ($5,000)</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; align-items: flex-end;">
+                            <button class="btn-primary" onclick="performScouting()">BUSCAR</button>
+                        </div>
+                    </div>
+                    <div class="tbl-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Jugador</th><th>Pos</th><th>OVR</th><th>Acción</th></tr>
+                            </thead>
+                            <tbody id="scouting-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div> </div> </div> <div class="overlay" id="modal-new">
+        <div class="modal">
+            <h2 class="modal-title">Fundar Agencia</h2>
+            <div class="form-group">
+                <label>TU NOMBRE</label>
+                <input type="text" id="agent-name" placeholder="Tu nombre...">
+            </div>
+            <div class="form-group">
+                <label>AGENCIA</label>
+                <input type="text" id="agency-name" placeholder="Nombre agencia...">
+            </div>
+            <div class="form-group">
+                <label>PAÍS</label>
+                <select id="agency-country">
+                    <option value="España">España</option>
+                    <option value="Argentina">Argentina</option>
+                </select>
+            </div>
+            <button class="btn-primary" onclick="startGame()">EMPEZAR</button>
+        </div>
+    </div>
+
+    <div class="overlay" id="modal-msg">
+        <div class="modal">
+            <h2 id="msg-title" style="color: var(--a);"></h2>
+            <div id="msg-body" style="margin:20px 0; color: var(--t);"></div>
+            <button class="btn-primary" onclick="closeModal('modal-msg')">CERRAR</button>
+        </div>
+    </div>
+
+    <script src="js/database.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/logic.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
